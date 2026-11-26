@@ -6,7 +6,14 @@
 const pageContent = document.getElementById("pageContent");
 const topbarTitle = document.getElementById("topbarTitle");
 const topbarSubtitle = document.getElementById("topbarSubtitle");
+const SUPABASE_URL = "https://cgsbugbtotiioufnegks.supabase.co";
 
+const SUPABASE_KEY = "sb_publishable_KMoOefJj-rfpFuaafyyNtw_iorwMcrf";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 const originalDashboard = pageContent.innerHTML;
 
 // ========================================
@@ -331,7 +338,52 @@ function getOrderTotal(order) {
 function getSelectedBranch() {
     return document.getElementById("branchSelect")?.value || "all";
 }
+// ========================================
+// LOAD BRANCHES FROM SUPABASE
+// ========================================
 
+async function loadBranches() {
+    const selector = document.getElementById("branchSelect");
+
+    if (!selector) return;
+
+    const { data, error } = await supabaseClient
+        .from("branches")
+        .select("id, name")
+        .order("id");
+
+    if (error) {
+        console.error("Failed to load branches:", error);
+        return;
+    }
+
+    const selectedBranch = selector.value || "all";
+
+    selector.innerHTML = `
+        <option value="all">All Branches</option>
+        ${data.map(branch => {
+            const value = branch.name
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, "-");
+
+            return `
+                <option value="${value}">
+                    ${branch.name}
+                </option>
+            `;
+        }).join("")}
+    `;
+
+    const branchExists = [...selector.options]
+        .some(option => option.value === selectedBranch);
+
+    selector.value = branchExists ? selectedBranch : "all";
+
+    refreshCurrentPage();
+
+    console.log("Branches loaded from Supabase:", data);
+}
 function getVisibleOrders() {
     const branch = getSelectedBranch();
 
@@ -796,7 +848,53 @@ function connectBranchSelector() {
 
     refreshCurrentPage();
 }
+async function loadInventory() {
+    const { data, error } = await supabaseClient
+        .from("stock")
+        .select(`
+            id,
+            branch_id,
+            ingredient_id,
+            quantity,
+            minimum_stock,
+            branches ( name ),
+            ingredients ( name, category, unit )
+        `);
 
+    if (error) {
+        console.error("Error loading inventory:", error);
+        alert("Could not load inventory from the database.");
+        return;
+    }
+
+    if (!data) return;
+    console.log("Inventory loaded from Supabase:", data);
+
+    inventory = data.map(row => {
+        const sample = inventory.find(
+            item =>
+                item.name === row.ingredients.name &&
+                item.branch === row.branches.name
+        );
+
+        return {
+            id: row.id,
+            ingredientId: row.ingredient_id,
+            branchId: row.branch_id,
+            name: row.ingredients.name,
+            category: row.ingredients.category,
+            quantity: Number(row.quantity),
+            unit: row.ingredients.unit,
+            minimum: Number(row.minimum_stock),
+            supplier: sample?.supplier || "Not assigned",
+            branch: row.branches.name
+        };
+    });
+
+    renderInventorySummary();
+    renderInventoryTable();
+    updateInventoryCount();
+}
 // ========================================
 // INVENTORY MANAGEMENT
 // ========================================
@@ -924,7 +1022,7 @@ function renderInventoryPage() {
                     <p>Monitor ingredient quantities and stock availability.</p>
                 </div>
 
-                <span class="demo-label">Sample Data</span>
+                
             </div>
 
             <section class="order-summary-grid">
@@ -1069,6 +1167,7 @@ function renderInventoryPage() {
     renderInventorySummary();
     renderInventoryTable();
     connectInventoryEvents();
+    loadInventory();
 }
 
 function connectInventoryEvents() {
@@ -1092,27 +1191,46 @@ function connectInventoryEvents() {
         });
 
     document.getElementById("inventoryTableBody")
-        .addEventListener("click", function(event) {
+    .addEventListener("click", async function(event) {
 
-            const button = event.target.closest("[data-stock-action]");
+        const button = event.target.closest("[data-stock-action]");
 
-            if (!button) return;
+        if (!button) return;
 
-            const item = inventory.find(
-                ingredient => ingredient.id === Number(button.dataset.id)
-            );
+        const item = inventory.find(
+            ingredient => ingredient.id === Number(button.dataset.id)
+        );
 
-            if (!item) return;
+        if (!item) return;
 
-            if (button.dataset.stockAction === "increase") {
-                item.quantity++;
-            } else if (button.dataset.stockAction === "decrease") {
-                item.quantity = Math.max(0, item.quantity - 1);
-            }
+        let newQuantity = Number(item.quantity);
 
-            renderInventorySummary();
-            renderInventoryTable();
-        });
+        if (button.dataset.stockAction === "increase") {
+            newQuantity++;
+        } else if (button.dataset.stockAction === "decrease") {
+            newQuantity = Math.max(0, newQuantity - 1);
+        }
+
+        button.disabled = true;
+
+        const { error } = await supabaseClient
+            .from("stock")
+            .update({ quantity: newQuantity })
+            .eq("id", item.id);
+
+        if (error) {
+            console.error("Stock update failed:", error);
+            alert("Could not update stock. Please try again.");
+            button.disabled = false;
+            return;
+        }
+
+        item.quantity = newQuantity;
+
+        renderInventorySummary();
+        renderInventoryTable();
+        updateInventoryCount();
+    });
 
     document.getElementById("addIngredientButton")
         .addEventListener("click", function() {
@@ -1133,34 +1251,96 @@ function connectInventoryEvents() {
         });
 
     document.getElementById("inventoryForm")
-        .addEventListener("submit", function(event) {
+    .addEventListener("submit", async function(event) {
 
-            event.preventDefault();
+        event.preventDefault();
 
-            inventory.push({
-                id: nextInventoryId++,
-                name: document.getElementById("ingredientName").value.trim(),
-                category: document.getElementById("ingredientCategory").value,
-                quantity: Number(document.getElementById("ingredientQuantity").value),
-                unit: document.getElementById("ingredientUnit").value.trim(),
-                minimum: Number(document.getElementById("ingredientMinimum").value),
-                supplier: document.getElementById("ingredientSupplier").value.trim(),
-                branch: getSelectedBranch() === "all"
-                    ? "Jakarta Pusat"
-                    : getSelectedBranch().split("-")
-                        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-                        .join(" ")
-            });
+        const form = this;
+        const saveButton = form.querySelector("button[type='submit']");
 
+        const name = document.getElementById("ingredientName").value.trim();
+        const category = document.getElementById("ingredientCategory").value;
+        const quantity = Number(document.getElementById("ingredientQuantity").value);
+        const unit = document.getElementById("ingredientUnit").value.trim();
+        const minimum = Number(document.getElementById("ingredientMinimum").value);
+
+        const selectedBranch = getSelectedBranch();
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        try {
+            // Get the selected branch ID from Supabase
+            const { data: branches, error: branchError } = await supabaseClient
+                .from("branches")
+                .select("id, name");
+
+            if (branchError) throw branchError;
+
+            const branch = selectedBranch === "all"
+                ? branches.find(b => b.name === "Jakarta Pusat")
+                : branches.find(
+                    b => b.name.toLowerCase().replaceAll(" ", "-") === selectedBranch
+                );
+
+            if (!branch) {
+                throw new Error("Could not find the selected branch.");
+            }
+
+            // Insert the ingredient
+            const { data: ingredient, error: ingredientError } = await supabaseClient
+                .from("ingredients")
+                .insert({
+                    name: name,
+                    category: category,
+                    unit: unit
+                })
+                .select()
+                .single();
+
+            if (ingredientError) throw ingredientError;
+
+            // Insert its stock record
+            const { error: stockError } = await supabaseClient
+                .from("stock")
+                .insert({
+                    branch_id: branch.id,
+                    ingredient_id: ingredient.id,
+                    quantity: quantity,
+                    minimum_stock: minimum
+                });
+
+            if (stockError) throw stockError;
+
+            alert("Ingredient added successfully!");
+
+            closeInventoryModal();
+            form.reset();
+
+            await loadInventory();
+
+            renderInventorySummary();
+            renderInventoryTable();
+            updateInventoryCount();
+
+        } catch (error) {
+            console.error("Add ingredient failed:", error);
+            alert("Could not add ingredient: " + error.message);
+
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Ingredient";
+        }
+    });
             closeInventoryModal();
 
             renderInventorySummary();
             renderInventoryTable();
             updateInventoryCount();
 
-            this.reset();
-        });
-}
+            document.getElementById("inventoryForm").reset();
+        };
+
 
 function closeInventoryModal() {
     document.getElementById("inventoryModal").classList.remove("show");
@@ -2077,3 +2257,4 @@ pageContent.addEventListener("click", function(event) {
 // ========================================
 
 connectBranchSelector();
+loadBranches();
