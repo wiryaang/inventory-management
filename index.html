@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restoran Sederhana | Manager Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>Sederhana</h2>
+                <p>Restaurant Management</p>
+            </div>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+        <nav>
+            <a href="#" class="nav-link active"><span>▦</span> Overview</a>
+            <a href="#" class="nav-link"><span>▤</span> Orders</a>
+            <a href="#" class="nav-link"><span>▣</span> Inventory</a>
+            <a href="#" class="nav-link"><span>▥</span> Sales Reports</a>
+            <a href="#" class="nav-link"><span>⌂</span> Branch Performance</a>
+        </nav>
+
+        <div class="menu-label settings-label">SYSTEM</div>
+        <nav>
+            <a href="#" class="nav-link"><span>⚙</span> Settings</a>
+            <a href="#" class="nav-link"><span>?</span> Help &amp; Support</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar">M</div>
+            <div class="user-info">
+                <h4>Manager</h4>
+                <p>Administrator</p>
+            </div>
+            <span class="logout">↗</span>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div>
+                <h2 id="topbarTitle">Dashboard Overview</h2>
+                <p id="topbarSubtitle">Welcome back! Here's what's happening today.</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="branch-select">
+                    <span>⌖</span>
+                    <select id="branchSelect">
+                        <option value="all">All Branches</option>
+                        <option value="jakarta-pusat">Jakarta Pusat</option>
+                        <option value="jakarta-selatan">Jakarta Selatan</option>
+                        <option value="bekasi">Bekasi</option>
+                        <option value="tangerang">Tangerang</option>
+                    </select>
+                </div>
+
+                <div class="notification">♧</div>
+
+                <div class="profile">
+                    <div class="user-avatar">M</div>
+                    <div>
+                        <h4>Manager</h4>
+                        <p>Head Office</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT: THIS AREA CHANGES -->
+        <div id="pageContent">
+
+            <!-- DASHBOARD HEADING -->
+            <section class="dashboard-heading">
+                <div>
+                    <h3>Business Summary</h3>
+                    <p>Overview of restaurant operations and performance.</p>
+                </div>
+                <div class="date-filter">
+                    <span>▣</span> Today, 26 November 2026
+                </div>
+            </section>
+
+            <!-- KPI CARDS -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Sales</span>
+                        <div class="stat-icon red">Rp</div>
+                    </div>
+                    <h2 id="totalSales">Rp 8,500,000</h2>
+                    <p class="positive">↑ 12.5% <span>vs yesterday</span></p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Orders</span>
+                        <div class="stat-icon orange">▤</div>
+                    </div>
+                    <h2 id="totalOrders">124</h2>
+                    <p class="positive">↑ 8.2% <span>vs yesterday</span></p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Average Order Value</span>
+                        <div class="stat-icon blue">◈</div>
+                    </div>
+                    <h2 id="averageOrder">Rp 68,548</h2>
+                    <p class="positive">↑ 4.3% <span>vs yesterday</span></p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Low Stock Items</span>
+                        <div class="stat-icon yellow">!</div>
+                    </div>
+                    <h2 id="lowStock">5 Items</h2>
+                    <p class="negative">Needs attention</p>
+                </div>
+            </section>
+
+            <!-- SALES CHART AND POPULAR MENU -->
+            <section class="content-grid">
+
+                <div class="panel sales-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Sales Overview</h3>
+                            <p>Daily sales performance</p>
+                        </div>
+                        <select id="salesPeriod">
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+
+                    <div class="chart-summary">
+                        <h2 id="chartTotal">Rp 42,750,000</h2>
+                        <span class="positive">↑ 10.4%</span>
+                    </div>
+
+                    <div class="chart">
+                        <div class="chart-grid">
+                            <span>10M</span>
+                            <span>7.5M</span>
+                            <span>5M</span>
+                            <span>2.5M</span>
+                            <span>0</span>
+                        </div>
+
+                        <div class="bar-chart" id="salesChart">
+                            <div class="bar-column"><div class="bar" style="height:45%"></div><span>Mon</span></div>
+                            <div class="bar-column"><div class="bar" style="height:65%"></div><span>Tue</span></div>
+                            <div class="bar-column"><div class="bar" style="height:55%"></div><span>Wed</span></div>
+                            <div class="bar-column"><div class="bar" style="height:80%"></div><span>Thu</span></div>
+                            <div class="bar-column"><div class="bar highlight" style="height:95%"></div><span>Fri</span></div>
+                            <div class="bar-column"><div class="bar" style="height:72%"></div><span>Sat</span></div>
+                            <div class="bar-column"><div class="bar" style="height:60%"></div><span>Sun</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel popular-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Popular Menu Items</h3>
+                            <p>Best-selling dishes</p>
+                        </div>
+                        <a href="#" class="view-all-link" data-page="Sales Reports">View all</a>
+                    </div>
+
+                    <div class="menu-item">
+                        <div class="food-icon">🍗</div>
+                        <div class="food-info">
+                            <h4>Ayam Pop</h4>
+                            <p>86 orders</p>
+                        </div>
+                        <strong>Rp 35K</strong>
+                    </div>
+
+                    <div class="menu-item">
+                        <div class="food-icon">🥩</div>
+                        <div class="food-info">
+                            <h4>Rendang</h4>
+                            <p>74 orders</p>
+                        </div>
+                        <strong>Rp 40K</strong>
+                    </div>
+
+                    <div class="menu-item">
+                        <div class="food-icon">🍳</div>
+                        <div class="food-info">
+                            <h4>Telur Balado</h4>
+                            <p>62 orders</p>
+                        </div>
+                        <strong>Rp 18K</strong>
+                    </div>
+
+                    <div class="menu-item">
+                        <div class="food-icon">🐟</div>
+                        <div class="food-info">
+                            <h4>Gulai Ikan</h4>
+                            <p>48 orders</p>
+                        </div>
+                        <strong>Rp 32K</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BRANCH AND INVENTORY -->
+            <section class="content-grid lower-grid">
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Branch Performance</h3>
+                            <p>Sales comparison across branches</p>
+                        </div>
+                        <a href="#" class="view-all-link" data-page="Branch Performance">View all</a>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Branch</th>
+                                <th>Total Orders</th>
+                                <th>Sales</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Jakarta Pusat</td><td>124</td><td>Rp 8.5M</td><td><span class="status online">Active</span></td></tr>
+                            <tr><td>Jakarta Selatan</td><td>98</td><td>Rp 6.8M</td><td><span class="status online">Active</span></td></tr>
+                            <tr><td>Bekasi</td><td>86</td><td>Rp 5.2M</td><td><span class="status online">Active</span></td></tr>
+                            <tr><td>Tangerang</td><td>73</td><td>Rp 4.7M</td><td><span class="status warning">Syncing</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="panel inventory-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Inventory Alerts</h3>
+                            <p>Items requiring attention</p>
+                        </div>
+                        <a href="#" class="view-all-link" data-page="Inventory">View all</a>
+                    </div>
+
+                    <div class="stock-item">
+                        <div><h4>Cooking Oil</h4><p>5 Liters remaining</p></div>
+                        <span class="stock-status critical">Low Stock</span>
+                    </div>
+
+                    <div class="stock-item">
+                        <div><h4>Chicken</h4><p>8 Kg remaining</p></div>
+                        <span class="stock-status critical">Low Stock</span>
+                    </div>
+
+                    <div class="stock-item">
+                        <div><h4>Rice</h4><p>25 Kg remaining</p></div>
+                        <span class="stock-status normal">Normal</span>
+                    </div>
+
+                    <div class="stock-item">
+                        <div><h4>Chili</h4><p>3 Kg remaining</p></div>
+                        <span class="stock-status critical">Low Stock</span>
+                    </div>
+                </div>
+            </section>
+
+            <footer>
+                Restoran Sederhana Management System
+                <span>Demo interface · Sample data</span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
