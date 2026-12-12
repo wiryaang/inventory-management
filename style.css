@@ -130,6 +130,11 @@ nav {
 .logout {
     margin-left: auto;
     color: #777e87;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 8px;
 }
 
 /* MAIN CONTENT */
@@ -591,7 +596,8 @@ footer {
 
     .sidebar-bottom { justify-content: center; }
 
-    .user-info, .logout { display: none; }
+    .user-info { display: none; }
+.logout { display: block; cursor: pointer; }
 
     .main-content { padding: 20px 15px; }
 

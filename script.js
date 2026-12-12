@@ -2258,3 +2258,122 @@ pageContent.addEventListener("click", function(event) {
 
 connectBranchSelector();
 loadBranches();
+// ========================================
+// AUTHENTICATION AND USER LOGIN
+// ========================================
+
+let currentUserRole = null;
+
+async function handleLogin(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    const errorMessage = document.getElementById("loginError");
+
+    errorMessage.textContent = "";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        errorMessage.textContent = error.message;
+        return;
+    }
+
+    await checkUserProfile(data.user);
+}
+
+async function checkUserProfile(user) {
+    const errorMessage = document.getElementById("loginError");
+
+    const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("role, full_name")
+        .eq("id", user.id)
+        .single();
+
+    if (error || !profile) {
+        errorMessage.textContent = "User profile not found.";
+        await supabaseClient.auth.signOut();
+        return;
+    }
+
+    if (!["manager", "staff"].includes(profile.role)) {
+        errorMessage.textContent = "Invalid user role.";
+        await supabaseClient.auth.signOut();
+        return;
+    }
+
+    currentUserRole = profile.role;
+
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("dashboardApp").style.display = "flex";
+
+    // Update sidebar user information
+    const userName = profile.full_name || user.email;
+
+    document.querySelectorAll(".user-info h4").forEach(element => {
+        element.textContent = userName;
+    });
+
+    document.querySelectorAll(".user-info p").forEach(element => {
+        element.textContent = profile.role.toUpperCase();
+    });
+
+    document.querySelectorAll(".user-avatar").forEach(element => {
+        element.textContent = userName.charAt(0).toUpperCase();
+    });
+
+    // Update topbar profile
+    document.querySelectorAll(".profile h4").forEach(element => {
+        element.textContent = userName;
+    });
+
+    document.querySelectorAll(".profile p").forEach(element => {
+        element.textContent = profile.role.toUpperCase();
+    });
+}
+
+// Login form event
+document.getElementById("loginForm").addEventListener("submit", handleLogin);
+
+
+// ========================================
+// CHECK EXISTING LOGIN SESSION
+// ========================================
+
+async function checkExistingSession() {
+    const {
+        data: { session }
+    } = await supabaseClient.auth.getSession();
+
+    if (session) {
+        await checkUserProfile(session.user);
+    }
+}
+
+checkExistingSession();
+
+
+// ========================================
+// LOGOUT
+// ========================================
+
+document.querySelector(".logout").addEventListener("click", async function () {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    currentUserRole = null;
+
+    document.getElementById("dashboardApp").style.display = "none";
+    document.getElementById("loginScreen").style.display = "flex";
+
+    document.getElementById("loginForm").reset();
+});
