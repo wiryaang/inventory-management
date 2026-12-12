@@ -1561,3 +1561,79 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+/* ================================
+   LOGIN SCREEN
+================================ */
+
+.login-screen {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f5f6f8;
+    padding: 20px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 14px;
+    border: 1px solid #eeeeee;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.login-box h2 {
+    font-size: 25px;
+    font-weight: 800;
+    color: #292d32;
+    margin-bottom: 8px;
+}
+
+.login-box > p {
+    font-size: 13px;
+    color: #9298a1;
+    margin-bottom: 28px;
+}
+
+#loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#loginForm input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #e1e3e8;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+#loginForm input:focus {
+    border-color: #a91d2b;
+}
+
+#loginForm button {
+    width: 100%;
+    padding: 13px;
+    background: #a91d2b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#loginForm button:hover {
+    background: #851522;
+}
+
+#loginError {
+    color: #d44a4a;
+    font-size: 12px;
+    line-height: 1.5;
+}
