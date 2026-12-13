@@ -2356,6 +2356,12 @@ document.querySelectorAll(".nav-link").forEach(link => {
     document.querySelectorAll(".profile p").forEach(element => {
         element.textContent = profile.role.toUpperCase();
     });
+    // Redirect users to their permitted default page
+if (currentUserRole === "staff") {
+    showPage("Inventory");
+} else {
+    showPage("Overview");
+}
 }
 
 // Login form event
