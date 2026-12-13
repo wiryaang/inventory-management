@@ -342,48 +342,71 @@ function getSelectedBranch() {
 // LOAD BRANCHES FROM SUPABASE
 // ========================================
 
+
 async function loadBranches() {
     const selector = document.getElementById("branchSelect");
 
     if (!selector) return;
 
-    const { data, error } = await supabaseClient
+    const { data: { user } } = await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    // Get the logged-in user's profile
+    const { data: profile, error: profileError } = await supabaseClient
+        .from("profiles")
+        .select("role, branch_id")
+        .eq("id", user.id)
+        .single();
+
+    if (profileError || !profile) {
+        console.error("Failed to load user profile:", profileError);
+        return;
+    }
+
+    let query = supabaseClient
         .from("branches")
         .select("id, name")
         .order("id");
+
+    // Staff can only load their assigned branch
+    if (profile.role === "staff") {
+        query = query.eq("id", profile.branch_id);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
         console.error("Failed to load branches:", error);
         return;
     }
 
-    const selectedBranch = selector.value || "all";
+    selector.innerHTML = "";
 
-    selector.innerHTML = `
-        <option value="all">All Branches</option>
-        ${data.map(branch => {
-            const value = branch.name
-                .toLowerCase()
-                .trim()
-                .replace(/\s+/g, "-");
+    // Only Managers can select all branches
+    if (profile.role === "manager") {
+        selector.innerHTML += `
+            <option value="all">All Branches</option>
+        `;
+    }
 
-            return `
-                <option value="${value}">
-                    ${branch.name}
-                </option>
-            `;
-        }).join("")}
-    `;
+    selector.innerHTML += data.map(branch => `
+        <option value="${branch.id}">
+            ${branch.name}
+        </option>
+    `).join("");
 
-    const branchExists = [...selector.options]
-        .some(option => option.value === selectedBranch);
-
-    selector.value = branchExists ? selectedBranch : "all";
+    if (profile.role === "staff" && data.length > 0) {
+        selector.value = String(data[0].id);
+    } else {
+        selector.value = "all";
+    }
 
     refreshCurrentPage();
 
-    console.log("Branches loaded from Supabase:", data);
+    console.log("Branches loaded:", data);
 }
+
 function getVisibleOrders() {
     const branch = getSelectedBranch();
 
@@ -848,8 +871,12 @@ function connectBranchSelector() {
 
     refreshCurrentPage();
 }
+
 async function loadInventory() {
-    const { data, error } = await supabaseClient
+    const selector = document.getElementById("branchSelect");
+    const selectedBranch = selector?.value || "all";
+
+    let query = supabaseClient
         .from("stock")
         .select(`
             id,
@@ -861,6 +888,13 @@ async function loadInventory() {
             ingredients ( name, category, unit )
         `);
 
+    // Filter inventory by selected branch
+    if (selectedBranch !== "all") {
+        query = query.eq("branch_id", Number(selectedBranch));
+    }
+
+    const { data, error } = await query;
+
     if (error) {
         console.error("Error loading inventory:", error);
         alert("Could not load inventory from the database.");
@@ -868,6 +902,7 @@ async function loadInventory() {
     }
 
     if (!data) return;
+
     console.log("Inventory loaded from Supabase:", data);
 
     inventory = data.map(row => {
@@ -895,6 +930,7 @@ async function loadInventory() {
     renderInventoryTable();
     updateInventoryCount();
 }
+
 // ========================================
 // INVENTORY MANAGEMENT
 // ========================================
