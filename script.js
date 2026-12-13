@@ -338,6 +338,11 @@ function getOrderTotal(order) {
 function getSelectedBranch() {
     return document.getElementById("branchSelect")?.value || "all";
 }
+function getSelectedBranchName() {
+    const selector = document.getElementById("branchSelect");
+
+    return selector?.selectedOptions[0]?.textContent.trim() || "";
+}
 // ========================================
 // LOAD BRANCHES FROM SUPABASE
 // ========================================
@@ -792,10 +797,10 @@ function updateOrderStatus(orderId, newStatus) {
 // ========================================
 function getBranchMetrics() {
     const branch = getSelectedBranch();
+    const branchName = getSelectedBranchName();
 
     const branchOrders = orders.filter(order =>
-        branch === "all" ||
-        order.branch.toLowerCase().replaceAll(" ", "-") === branch
+        branch === "all" || order.branch === branchName
     );
 
     const paidOrders = branchOrders.filter(order =>
@@ -807,8 +812,7 @@ function getBranchMetrics() {
     );
 
     const branchInventory = inventory.filter(item =>
-        branch === "all" ||
-        item.branch.toLowerCase().replaceAll(" ", "-") === branch
+        branch === "all" || item.branch === branchName
     );
 
     const lowStock = branchInventory.filter(item =>
