@@ -2308,6 +2308,27 @@ async function checkUserProfile(user) {
     }
 
     currentUserRole = profile.role;
+    // Apply role-based sidebar access
+document.querySelectorAll(".nav-link").forEach(link => {
+    const label = link.textContent.trim()
+        .replace(/^[^\w&]+/, "").trim();
+
+    const managerOnlyPages = [
+        "Overview",
+        "Sales Reports",
+        "Branch Performance",
+        "Settings"
+    ];
+
+    if (
+        currentUserRole === "staff" &&
+        managerOnlyPages.includes(label)
+    ) {
+        link.style.display = "none";
+    } else {
+        link.style.display = "";
+    }
+});
 
     document.getElementById("loginScreen").style.display = "none";
     document.getElementById("dashboardApp").style.display = "flex";
